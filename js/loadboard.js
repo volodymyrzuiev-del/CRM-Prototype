@@ -115,7 +115,7 @@
 
     function M(icon, label, target, tone) { return { icon: icon, label: label, target: target, tone: tone }; }
     var MENU_FULL = [
-        M("edit-load.svg", "Edit Load", "ld-load"), M("edit-dispatch.svg", "Edit Dispatch", "ld-load"), M("check-call.svg", "Check Call", "ld-check"), M("split.svg", "Split the Load", "ld-split"), M("documents.svg", "Documents", "preview"),
+        M("edit-load.svg", "Edit Load", "lb-load-update"), M("edit-dispatch.svg", "Edit Dispatch", "lb-dl"), M("check-call.svg", "Check Call", "ld-check"), M("split.svg", "Split the Load", "ld-split"), M("documents.svg", "Documents", "preview"),
         M("rating.svg", "Add rating to driver", "lb-rating"), M("confirmation.svg", "Get load confirmation", "lb-confirm"), M("bol.svg", "Get BOL", "lb-bol"), M("dispatch-message.svg", "Dispatch message", "lb-dispatch"), M("note.svg", "Add note", "lb-note-add"),
         M("delivered.svg", "Mark as delivered", "lb-delivered", "green"), M("link.svg", "Link for broker", "lb-brokerlink"), M("change-profit.svg", "Manage profit", "ld-profit"), M("ap-ar.svg", "AP / AR", "ld-apar"),
         M("suspicious.svg", "Suspicious activity", "lb-suspicious"), M("tonu.svg", "TONU", "lb-tonu"), M("claim.svg", "Possible claim", "lb-claim"), M("delete.svg", "Canceled load", "lb-cancel", "red"), M("release.svg", "Release the driver", "lb-release", "red")
@@ -126,7 +126,7 @@
         issue: [MENU_FULL[0], MENU_FULL[4], MENU_FULL[16], MENU_FULL[9], M("back.svg", "Bounce to en Route", "lb-bounce"), MENU_FULL[15]],
         invoiced: [MENU_FULL[0], MENU_FULL[4], M("confirmation.svg", "Mark as Paid", "lb-paid"), M("claim.svg", "Accounting claim", "lb-acc-create"), MENU_FULL[9]],
         claims: [M("view.svg", "View claim", "lb-acc-view"), M("edit.svg", "Update claim", "lb-acc-create"), M("back.svg", "Back to in progress", "lb-back"), MENU_FULL[4]],
-        paid: [M("view.svg", "View load", "ld-load"), MENU_FULL[4], M("confirmation.svg", "Owners payout", "lb-paid-owners")]
+        paid: [M("view.svg", "View load", "lb-dw"), MENU_FULL[4], M("confirmation.svg", "Owners payout", "lb-paid-owners")]
     };
 
     /* ---------- cells ---------- */
@@ -134,7 +134,7 @@
     function open(target, html, cls) { return '<button class="lb-plain' + (cls ? " " + cls : "") + '" type="button" data-lb-open="' + target + '">' + html + "</button>"; }
 
     function proCell(l) {
-        return cell('<span class="lb-office">' + open("lb-office", l.office) + '</span><span class="lb-line">' + open("lb-users", l.pro, "emp-table__link") +
+        return cell('<span class="lb-office">' + open("lb-office", l.office) + '</span><span class="lb-line">' + open("lb-dw", l.pro, "emp-table__link") +
             open("lb-brokerlink", ico("link45"), "lb-icobtn") + open("lb-brokerlink", ico("link"), "lb-icobtn") + "</span>" + (l.auto ? '<span class="lb-line lb-auto">' + ico("send") + "Auto</span>" : ""), "lb-pro");
     }
     function truckCell(l) { return cell(open("lb-truck", l.truck, "lb-truck") + '<span class="lb-line">' + open("lb-location", ico("pin"), "lb-icobtn") + open("preview", ico("box"), "lb-icobtn lb-orange") + "</span>"); }
@@ -376,18 +376,125 @@
         if (window.empCloseMenus) window.empCloseMenus();
         if (id === "preview") { var seed = document.getElementById("ld-preview-open"); if (seed) seed.click(); return; }
         if (id === "lb-notes" && opener.closest(".lb-row") && opener.closest(".lb-row").getAttribute("data-id") === "L1") id = "lb-notes";
-        var target = document.getElementById(id === "ld-new" ? "ld-load" : id);
+        var target = document.getElementById(id);
         if (!target || !window.empOverlay) return;
-        if (id === "ld-load" || id === "ld-new") {
-            var isNew = id === "ld-new";
-            var tt = document.getElementById("ld-load-title"), ex = document.getElementById("ld-load-extra"), sb = document.getElementById("ld-load-submit");
-            if (tt) tt.textContent = isNew ? "New load" : "Update load";
-            if (ex) ex.hidden = !isNew;
-            if (sb) sb.textContent = isNew ? "Save" : "Submit";
-        }
+        if (id === "lb-dl") setStep(1);
+        if (id === "lb-dw") showDw("main");
         var stack = opener.closest(".emp-overlay");
-        if (stack && stack !== target) window.empOverlay.close(stack);
+        if (stack && stack !== target) {
+            if (STACK.indexOf(id) !== -1) target.style.zIndex = String(1100 + document.querySelectorAll(".emp-overlay.is-open").length);
+            else window.empOverlay.close(stack);
+        } else target.style.zIndex = "";
         window.empOverlay.open(target);
+    });
+
+    /* ---------- New/Update load, Dispatch load, Dispatch # window ---------- */
+    var STACK = ["lb-dd-add", "lb-dd-update", "lb-dd-wh", "lb-dd-exp", "lb-avail", "lb-party-new", "ld-check", "lb-claim", "lb-history", "lb-driver", "lb-warehouse", "lb-location", "lb-broker", "lb-load-update"];
+    function toast(kind, name) { if (window.empToast) window.empToast(kind, name ? { name: name } : undefined); }
+    function setStep(n) {
+        var dl = document.getElementById("lb-dl");
+        if (!dl) return;
+        dl.querySelectorAll("[data-lb-step]").forEach(function (p) { p.hidden = p.getAttribute("data-lb-step") !== String(n); });
+        dl.querySelectorAll("[data-lb-step-chip]").forEach(function (c) { var on = c.getAttribute("data-lb-step-chip") === String(n); c.classList.toggle("is-active", on); c.classList.toggle("emp-chip--outline", !on); });
+        dl.querySelector('[data-lb-step-go="1"]').hidden = n !== 2;
+        dl.querySelector('[data-lb-step-go="2"]').hidden = n !== 1;
+        dl.querySelector("[data-lb-step-submit]").hidden = n !== 2;
+        var slot = dl.querySelector(".emp-mw__slot"); if (slot) slot.scrollTop = 0;
+    }
+    function showDw(tab) {
+        var dw = document.getElementById("lb-dw");
+        if (!dw) return;
+        dw.querySelectorAll("[data-lb-dw-tab]").forEach(function (b) { var on = b.getAttribute("data-lb-dw-tab") === tab; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+        dw.querySelectorAll("[data-lb-dw-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-lb-dw-panel") !== tab; });
+    }
+    function renumber(col) {
+        var kind = col.getAttribute("data-lb-stops");
+        col.querySelectorAll(".lb-stop").forEach(function (card, i) { card.querySelector(".lb-stop__title").textContent = kind + " " + (i + 1); });
+    }
+    function chipHtml(label) {
+        var span = document.createElement("span");
+        span.className = "emp-select-chip";
+        span.innerHTML = '<span></span><button type="button" class="emp-select-chip__x" data-lb-chip-x><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chip-x"></use></svg></button>';
+        span.firstChild.textContent = label;
+        span.lastChild.setAttribute("aria-label", "Remove " + label);
+        return span;
+    }
+    document.addEventListener("input", function (e) {
+        var input = e.target;
+        var field = input.closest && input.closest("[data-lb-multi]");
+        if (!field || !input.value) return;
+        var picks = field.querySelector(".emp-input__picks");
+        var exists = Array.prototype.some.call(picks.children, function (c) { return c.firstChild.textContent === input.value; });
+        if (!exists) picks.appendChild(chipHtml(input.value));
+        field.querySelector(".emp-input").classList.add("has-picks");
+        input.value = "";
+    });
+    document.addEventListener("click", function (e) {
+        var t = e.target;
+        var x = t.closest("[data-lb-chip-x]");
+        if (x) { var box = x.closest(".emp-input"); x.closest(".emp-select-chip").remove(); if (box && !box.querySelector(".emp-select-chip")) box.classList.remove("has-picks"); return; }
+        var go = t.closest("[data-lb-step-go]");
+        if (go) { setStep(Number(go.getAttribute("data-lb-step-go"))); return; }
+        var tab = t.closest("[data-lb-dw-tab]");
+        if (tab) { showDw(tab.getAttribute("data-lb-dw-tab")); return; }
+        var addStop = t.closest("[data-lb-add-stop]");
+        if (addStop) {
+            var col = addStop.closest("[data-lb-stops]");
+            var cards = col.querySelectorAll(".lb-stop");
+            var src = cards[cards.length - 1];
+            if (!src) return;
+            var copy = src.cloneNode(true);
+            copy.querySelectorAll("input.emp-input__control").forEach(function (i) { if (!i.readOnly) i.value = ""; });
+            copy.querySelectorAll(".emp-select-chip").forEach(function (c) { c.remove(); });
+            copy.querySelectorAll(".emp-input--multi").forEach(function (b) { b.classList.remove("has-picks"); });
+            copy.querySelectorAll(".emp-date__value").forEach(function (v) { v.textContent = "MM/DD/YYYY hh:mm"; v.classList.add("is-empty"); });
+            col.insertBefore(copy, addStop);
+            renumber(col);
+            return;
+        }
+        var stopX = t.closest("[data-lb-stop-x]");
+        if (stopX) {
+            var c2 = stopX.closest("[data-lb-stops]");
+            if (c2.querySelectorAll(".lb-stop").length < 2) { toast("saveFailed"); return; }
+            stopX.closest(".lb-stop").remove();
+            renumber(c2);
+            return;
+        }
+        var rowX = t.closest("[data-lb-row-x]");
+        if (rowX) { rowX.closest(".lb-mtable__row").remove(); toast("deleted"); return; }
+        var userX = t.closest("[data-lb-user-x]");
+        if (userX) { userX.closest(".lb-user").remove(); return; }
+        if (t.closest("[data-lb-assign]")) {
+            var group = t.closest(".lb-group");
+            var pick = group.querySelector(".lb-user-pick input");
+            if (!pick || !pick.value) return;
+            var u = document.createElement("div");
+            u.className = "lb-user";
+            u.innerHTML = '<span></span><span class="emp-table__muted">12/01/2026 12:30</span><button class="lb-plain lb-icobtn" type="button" aria-label="Remove user" data-lb-user-x><svg class="lb-ico" viewBox="0 0 16 16"><use href="#i-chip-x"></use></svg></button>';
+            u.firstChild.textContent = pick.value;
+            group.querySelector("[data-lb-users]").appendChild(u);
+            pick.value = "";
+            return;
+        }
+        if (t.closest("[data-lb-calc]")) {
+            var vals = { "Total miles": "412 mi", "Total time": "6h 40m", "Rate / mile": "$ 0.97", "Carrier pay / mile": "$ 0.49" };
+            t.closest(".lb-tot").querySelectorAll(".lb-tot__kv").forEach(function (kv) { var k = kv.firstChild.textContent; if (vals[k]) kv.lastChild.textContent = vals[k]; });
+            return;
+        }
+        if (t.closest("[data-lb-apply]")) { toast("updated", "Auto chain"); return; }
+    });
+    var dragged = null;
+    document.addEventListener("dragstart", function (e) { var c = e.target.closest && e.target.closest(".lb-stop"); if (!c) return; dragged = c; c.classList.add("is-dragging"); e.dataTransfer.effectAllowed = "move"; });
+    document.addEventListener("dragend", function () { if (dragged) { dragged.classList.remove("is-dragging"); renumber(dragged.closest("[data-lb-stops]")); } dragged = null; });
+    document.addEventListener("dragover", function (e) {
+        if (!dragged) return;
+        var col = e.target.closest && e.target.closest("[data-lb-stops]");
+        if (!col || col !== dragged.closest("[data-lb-stops]")) return;
+        e.preventDefault();
+        var over = e.target.closest(".lb-stop");
+        if (!over || over === dragged) return;
+        var r = over.getBoundingClientRect();
+        col.insertBefore(dragged, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
     });
 
     document.addEventListener("submit", function (e) {

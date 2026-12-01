@@ -3,7 +3,7 @@
 .ld { gap: var(--x24); }
 
 .ld-table {
-    --emp-cols: minmax(0, 112fr) minmax(0, 112fr) minmax(0, 188fr) minmax(0, 188fr) minmax(0, 70fr) minmax(0, 260fr) minmax(0, 260fr) minmax(0, 112fr) minmax(0, 112fr) minmax(0, 130fr) minmax(0, 112fr) minmax(0, 112fr) 40px;
+    --emp-cols: minmax(0, 112fr) minmax(0, 112fr) minmax(0, 188fr) minmax(0, 188fr) minmax(0, 70fr) minmax(0, 240fr) minmax(0, 240fr) minmax(0, 112fr) minmax(0, 112fr) minmax(176px, 170fr) minmax(0, 112fr) minmax(0, 112fr) 40px;
     --emp-row-h: 84px;
     --emp-table-min: 0;
 }
@@ -223,3 +223,4 @@
     line-height: var(--x8);
     font-weight: 500;
 }
+.ld-table .emp-pill { white-space: nowrap; }

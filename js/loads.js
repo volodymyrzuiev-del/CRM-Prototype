@@ -5,8 +5,8 @@
     var MENU = [
         ["check-call.svg", "Check call", "ld-check"],
         ["documents.svg", "Documents", "preview"],
-        ["edit-load.svg", "Edit load", "ld-load"],
-        ["edit-dispatch.svg", "Edit dispatch", "ld-load"],
+        ["edit-load.svg", "Edit load", "lb-load-update"],
+        ["edit-dispatch.svg", "Edit dispatch", "lb-dl"],
         ["ap-ar.svg", "AP / AR", "ld-apar"],
         ["exclude-profit.svg", "Exclude profit", "ld-exclude"],
         ["change-profit.svg", "Change profit", "ld-profit"],
@@ -139,14 +139,8 @@
             if (seed) seed.click();
             return;
         }
-        var overlay = document.getElementById(id === "ld-new" ? "ld-load" : id);
+        var overlay = document.getElementById(id);
         if (!overlay) return;
-        if (id === "ld-load" || id === "ld-new") {
-            var isNew = id === "ld-new";
-            document.getElementById("ld-load-title").textContent = isNew ? "New load" : "Update load";
-            document.getElementById("ld-load-extra").hidden = !isNew;
-            document.getElementById("ld-load-submit").textContent = isNew ? "Save" : "Submit";
-        }
         openOverlay(overlay);
     });
 

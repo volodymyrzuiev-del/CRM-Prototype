@@ -6,7 +6,7 @@
         var dl = document.getElementById("lb-dl");
         if (!dl) return;
         dl.querySelectorAll("[data-lb-step]").forEach(function (p) { p.hidden = p.getAttribute("data-lb-step") !== String(n); });
-        dl.querySelectorAll("[data-lb-step-chip]").forEach(function (c) { var on = c.getAttribute("data-lb-step-chip") === String(n); c.classList.toggle("is-active", on); c.classList.toggle("emp-chip--outline", !on); });
+        dl.querySelectorAll("[data-lb-step-chip]").forEach(function (c) { var on = c.getAttribute("data-lb-step-chip") === String(n); c.classList.toggle("is-active", on); c.setAttribute("aria-selected", on ? "true" : "false"); });
         dl.querySelector('[data-lb-step-go="1"]').hidden = n !== 2;
         dl.querySelector('[data-lb-step-go="2"]').hidden = n !== 1;
         dl.querySelector("[data-lb-step-submit]").hidden = n !== 2;
@@ -30,8 +30,34 @@
         span.lastChild.setAttribute("aria-label", "Remove " + label);
         return span;
     }
+    var PLACES = { "PG1 LOGISTICS LLC": "City of Industry, CA 91744", "FLETCHER DC #4": "Fletcher, NC 28732", "Atlanta Hub": "Atlanta, GA 30336",
+        "SOUTHLAKE WAREHOUSE": "Southlake, TX 76092", "Chicago Cross-dock": "Chicago, IL 60638", "Miami Port": "Miami, FL 33132" };
+    function addStop(col, name) {
+        var cards = col.querySelectorAll(".lb-stop");
+        var last = cards[cards.length - 1];
+        var nameInput = last && last.querySelector("[data-lb-name]");
+        var card = last;
+        if (nameInput && nameInput.value) {
+            card = last.cloneNode(true);
+            card.querySelectorAll("input.emp-input__control").forEach(function (i) { i.value = ""; });
+            card.querySelectorAll(".emp-select-chip").forEach(function (c) { c.remove(); });
+            card.querySelectorAll(".emp-input--multi").forEach(function (b) { b.classList.remove("has-picks"); });
+            card.querySelectorAll(".emp-date__value").forEach(function (v) { v.textContent = "MM/DD/YYYY hh:mm"; v.classList.add("is-empty"); });
+            col.appendChild(card);
+        }
+        card.querySelector("[data-lb-name]").value = name;
+        card.querySelector("[data-lb-location]").value = PLACES[name] || "";
+        renumber(col);
+    }
     document.addEventListener("input", function (e) {
         var input = e.target;
+        var party = input.closest && input.closest("[data-lb-party]");
+        if (party && input.value && !e.isTrusted) {
+            var form = party.closest(".lb-form");
+            var col = form && form.querySelector('[data-lb-stops="' + party.getAttribute("data-lb-party") + '"]');
+            if (col) { addStop(col, input.value); input.value = ""; }
+            return;
+        }
         var field = input.closest && input.closest("[data-lb-multi]");
         if (!field || !input.value) return;
         var picks = field.querySelector(".emp-input__picks");
@@ -48,21 +74,6 @@
         if (go) { setStep(Number(go.getAttribute("data-lb-step-go"))); return; }
         var tab = t.closest("[data-lb-dw-tab]");
         if (tab) { showDw(tab.getAttribute("data-lb-dw-tab")); return; }
-        var addStop = t.closest("[data-lb-add-stop]");
-        if (addStop) {
-            var col = addStop.closest("[data-lb-stops]");
-            var cards = col.querySelectorAll(".lb-stop");
-            var src = cards[cards.length - 1];
-            if (!src) return;
-            var copy = src.cloneNode(true);
-            copy.querySelectorAll("input.emp-input__control").forEach(function (i) { if (!i.readOnly) i.value = ""; });
-            copy.querySelectorAll(".emp-select-chip").forEach(function (c) { c.remove(); });
-            copy.querySelectorAll(".emp-input--multi").forEach(function (b) { b.classList.remove("has-picks"); });
-            copy.querySelectorAll(".emp-date__value").forEach(function (v) { v.textContent = "MM/DD/YYYY hh:mm"; v.classList.add("is-empty"); });
-            col.insertBefore(copy, addStop);
-            renumber(col);
-            return;
-        }
         var stopX = t.closest("[data-lb-stop-x]");
         if (stopX) {
             var c2 = stopX.closest("[data-lb-stops]");

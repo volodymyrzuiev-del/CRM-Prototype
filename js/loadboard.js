@@ -55,7 +55,7 @@
         ],
         delivered: [0, 1, 2, 3, 4, 5].map(function (i) { return load(i + 10, { cc: { status: "Delivered", box: i === 1 ? { tone: "info", title: "Check-call", text: "POD received, waiting for review" } : null }, otr: i % 2 === 0 }); }),
         issue: [0, 1, 2, 3, 4].map(function (i) { return load(i + 20, { cc: { status: "Incident Report", box: BOX_ALERT(["Driver reported damaged pallets at the receiver.", "Receiver refused two pallets.", "Truck accident on I-40, driver is safe."][i % 3]) }, claim: ["Shortage", "Load damaged", "Accidents", "Shortage", "Stolen truck"][i], lost: "$" + (450 + i * 50) + ".00" }); }),
-        invoiced: [0, 1, 2, 3, 4, 5].map(function (i) { var c = i === 1 || i === 4; return load(i + 30, { type: c ? "Claimed" : "Invoiced", paidAmt: c ? "$50.00" : "", cc: { status: "Delivered", box: c ? BOX_ALERT("Load marked as TONU") : null }, days: String(483 - i * 12) }); }),
+        invoiced: [0, 1, 2, 3, 4, 5].map(function (i) { var c = i === 1 || i === 4; return load(i + 30, { type: c ? "Claimed" : "Invoiced", paidAmt: c ? "$50.00" : "", cc: { status: "Delivered", box: c ? BOX_ALERT(i === 1 ? "Load marked as TONU" : "Detention not paid by broker") : null }, days: String(483 - i * 12) }); }),
         claims: [0, 1, 2].map(function (i) { return load(i + 40, { type: "Claimed", paidAmt: ["$50.00", "", "$33.00"][i], cc: { status: "Delivered", box: BOX_ALERT(["Load marked as TONU", "Broker short-paid the invoice", "Damaged freight"][i]) }, days: String(120 + i * 30) }); }),
         paid: [],
         accounting: [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
@@ -65,7 +65,7 @@
         }),
         archive: [0, 1, 2].map(function (i) { return { id: "R" + i, pro: String(120400 + i * 5), trucks: ["125845", "3433"], date: "09/1" + i + "/2024 10:02", user: "Anna Horda", category: "Carrier pay", before: "Carrier pay: 0.11 $", after: "Carrier pay: 0.07 $", reason: "Load marked as TONU", ar: "Yes", pr: "Yes", by: "Nicole Medina", at: "09/1" + (i + 2) + "/2024 18:40" }; })
     };
-    DATA.paid = [0, 1, 2].map(function (i) { return load(i + 50, { type: "Invoiced", paidAmt: "$" + (1000 + i * 125) + ".04", cc: { status: "Delivered", box: null }, days: String(30 + i * 4) }); });
+    DATA.paid = [0, 1, 2].map(function (i) { return load(i + 50, { type: "Paid", paidAmt: "$" + (1000 + i * 125) + ".04", cc: { status: "Delivered", box: null }, days: String(30 + i * 4) }); });
 
     var TABS = [
         { id: "enroute", label: "Loads en Route", count: 110 },
@@ -88,7 +88,7 @@
         origin: ["Origin", "264fr", { text: "origin", ph: "City / State / Day" }],
         dest: ["Destination", "264fr", { text: "dest", ph: "City / State / Day" }],
         rate: ["Rate", "104fr", null],
-        brate: ["BRate", "104fr", null],
+        brate: ["Rate", "104fr", null],
         paidAmt: ["Amount paid", "96fr", null],
         cc: ["Check Call", "300fr", { sel: "cc", opts: CC_OPTS }],
         otr: ["OTR", "72fr", null],
@@ -109,8 +109,8 @@
         paid: [["type"], ["pro"], ["truck"], ["driver", "190fr"], ["broker", "180fr"], ["origin", "240fr"], ["dest", "240fr"], ["brate"], ["paidAmt"], ["cc", "230fr"], ["days"], ["actions2"], ["menu"]]
     };
     var LOG = {
-        accounting: [["Pro", "112fr", { text: "pro", ph: "Pro #" }], ["Trucks", "112fr", { text: "truck", ph: "Trk / 1" }], ["Date changed", "150fr", { date: true }], ["User", "150fr", { sel: "user", opts: "All users|John Luis|Anna Horda|Nicole Medina" }], ["Category", "170fr", { sel: "category", opts: "All categories|Carrier pay|Rate|Driver|Broker" }], ["Before changes", "210fr", null], ["Changed", "210fr", null], ["Reason for change", "300fr", { text: "reason", ph: "Search reason" }], ["AR", "64fr", null], ["PR", "64fr", null], ["Mail", "72fr", null], ["Processed", "104fr", "check"]],
-        archive: [["Pro", "112fr", { text: "pro", ph: "Pro #" }], ["Trucks", "112fr", { text: "truck", ph: "Trk / 1" }], ["Date changed", "150fr", { date: true }], ["User", "150fr", { sel: "user", opts: "All users|John Luis|Anna Horda|Nicole Medina" }], ["Category", "170fr", { sel: "category", opts: "All categories|Carrier pay|Rate|Driver|Broker" }], ["Before changes", "210fr", null], ["Changed", "210fr", null], ["Reason for change", "260fr", { text: "reason", ph: "Search reason" }], ["AR", "64fr", null], ["PR", "64fr", null], ["User who marked", "150fr", { sel: "by", opts: "All users|Nicole Medina|Arthur Treutel" }], ["Date", "130fr", { date: true }], ["Return", "88fr", null]]
+        accounting: [["Pro", "112fr", { text: "pro", ph: "Pro #" }], ["Truck / Trailer", "112fr", { text: "truck", ph: "Trk / 1" }], ["Date changed", "150fr", { date: true }], ["User", "150fr", { sel: "user", opts: "All users|John Luis|Anna Horda|Nicole Medina" }], ["Category", "170fr", { sel: "category", opts: "All categories|Carrier pay|Rate|Driver|Broker" }], ["Before changes", "210fr", null], ["Changed", "210fr", null], ["Reason for change", "300fr", { text: "reason", ph: "Search reason" }], ["AR", "64fr", null], ["PR", "64fr", null], ["Mail", "72fr", null], ["Processed", "104fr", "check"]],
+        archive: [["Pro", "112fr", { text: "pro", ph: "Pro #" }], ["Truck / Trailer", "112fr", { text: "truck", ph: "Trk / 1" }], ["Date changed", "150fr", { date: true }], ["User", "150fr", { sel: "user", opts: "All users|John Luis|Anna Horda|Nicole Medina" }], ["Category", "170fr", { sel: "category", opts: "All categories|Carrier pay|Rate|Driver|Broker" }], ["Before changes", "210fr", null], ["Changed", "210fr", null], ["Reason for change", "260fr", { text: "reason", ph: "Search reason" }], ["AR", "64fr", null], ["PR", "64fr", null], ["User who marked", "150fr", { sel: "by", opts: "All users|Nicole Medina|Arthur Treutel" }], ["Date", "130fr", { date: true }], ["Return", "88fr", null]]
     };
 
     function M(icon, label, target, tone) { return { icon: icon, label: label, target: target, tone: tone }; }

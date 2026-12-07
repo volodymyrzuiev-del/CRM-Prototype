@@ -714,6 +714,7 @@ textarea { font-family: inherit; }
 }
 
 .emp-navitem--dnu .emp-navitem__label { letter-spacing: -0.4px; }
+.emp-navitem__label--tight { letter-spacing: -0.4px; word-break: keep-all; }
 
 /* Buttons */
 

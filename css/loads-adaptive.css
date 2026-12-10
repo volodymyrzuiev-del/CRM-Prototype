@@ -1,0 +1,74 @@
+/* Loads — adaptive prototype (table with priority hiding + Full info, and cards view). */
+
+.lda-switch { display: flex; align-items: center; gap: var(--x6); }
+.lda-switch .emp-tab { text-decoration: none; min-width: 96px; }
+.lda-width { font-size: var(--x6); color: var(--text-muted, #8a94a6); font-variant-numeric: tabular-nums; }
+
+/* Table: same DS table, columns are set from JS (--emp-cols). */
+.lda-table { --emp-row-h: 84px; --emp-table-min: 0; }
+.lda-table .is-col-hidden { display: none !important; }
+.lda-table .emp-table__filters > [data-col] { min-width: 0; padding: 0 var(--x2); }
+.lda-ghost { visibility: hidden; }
+.lda-muted { color: var(--text-muted, #8a94a6); }
+.lda-table .emp-table__cell p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lda-actions { display: flex; align-items: center; justify-content: center; gap: var(--x2); box-shadow: none !important; padding: 0 !important; }
+
+.lda-eye {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--x3);
+    background: transparent; color: var(--brand, #1c73b7); cursor: pointer;
+}
+.lda-eye:hover { background: var(--tab-hover, rgba(28, 115, 183, .1)); }
+.lda-eye svg { width: 20px; height: 20px; }
+
+.lda-hidden {
+    display: inline-flex; align-items: center; gap: var(--x3);
+    padding: var(--x2) var(--x6); border-radius: 999px;
+    background: var(--surface-muted, #eef3f8); color: var(--text, #1b1f24);
+    font-size: var(--x6); line-height: var(--x10); white-space: nowrap;
+}
+.lda-hidden[hidden] { display: none; }
+.lda-hidden strong { color: var(--brand, #1c73b7); }
+.lda-hidden span[data-lda-list] { color: var(--text-muted, #8a94a6); max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Full info modal */
+.lda-info__note { margin: var(--x4) 0 var(--x4); font-size: var(--x6); font-weight: 600; color: var(--text-muted, #8a94a6); text-transform: uppercase; letter-spacing: .04em; }
+.lda-info__note:first-child { margin-top: 0; }
+.lda-info__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--x4) var(--x8); margin-bottom: var(--x6); }
+.lda-info__item { padding: var(--x4) var(--x6); border-radius: var(--x3); background: var(--surface-muted, #f3f6fa); }
+.lda-info__item.is-hidden-col { box-shadow: inset 3px 0 0 var(--brand, #1c73b7); }
+.lda-info__val p { margin: 0; }
+.lda-label { display: block; margin-bottom: var(--x); font-size: var(--x6); line-height: var(--x8); color: var(--text-muted, #8a94a6); }
+
+/* Cards view */
+.lda-cards-filters { display: flex; flex-wrap: wrap; gap: var(--x6); padding: var(--x6); border-radius: var(--x3); background: var(--surface); }
+.lda-cards-filters .emp-field { width: 200px; }
+.lda-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: var(--x8);
+    margin-top: var(--x8);
+}
+.lda-card {
+    display: flex; flex-direction: column; gap: var(--x6);
+    padding: var(--x8); border-radius: var(--x6);
+    background: var(--surface);
+    color: var(--table-text);
+    font-size: var(--x7); line-height: var(--x10);
+}
+.lda-card[hidden] { display: none; }
+.lda-card.is-canceled { opacity: .7; }
+.lda-card p { margin: 0; }
+.lda-card__head { display: flex; align-items: center; gap: var(--x4); }
+.lda-card__pro { display: flex; flex-direction: column; line-height: 1.2; }
+.lda-card__pro strong { font-size: var(--x8); }
+.lda-card__pro span { font-size: var(--x6); color: var(--text-muted, #8a94a6); }
+.lda-card__spacer { flex: 1; }
+.lda-card__route { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: var(--x4); padding: var(--x6); border-radius: var(--x3); background: var(--surface-muted, #f3f6fa); }
+.lda-card__arrow { align-self: center; text-align: center; color: var(--brand, #1c73b7); font-size: 18px; }
+.lda-card__parties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--x6); }
+.lda-card__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--x4); margin: 0; padding-top: var(--x6); border-top: 1px solid var(--table-line, #e3e8ef); }
+.lda-card__stats dt { font-size: var(--x6); font-weight: 400; color: var(--text-muted, #8a94a6); }
+.lda-card__stats dd { margin: 0; font-weight: 500; white-space: nowrap; }
+.lda-card__pay { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--x4); }
+.lda-card .emp-amenu { position: relative; }
